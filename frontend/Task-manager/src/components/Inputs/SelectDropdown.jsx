@@ -12,12 +12,13 @@ const handleSelect = (option) => {
 };
     return <div className='relative w-full'>
             <button 
+            type='button'
             onClick={() => setIsOpen(!isOpen)}
             className="w-full text-sm text-black outline-none bg-white border border-slate-100 px-2.5 py-3 rounded-md mt-2 flex justify-between"
             >
 
             {value ? options.find((opt)=> opt.value === value)?.label:placeholder}
-            <span className=''>{isOpen?<LuChevronDown classNarotate-180me=''/> :<LuChevronDown/> }</span>
+            <span className=''>{isOpen?<LuChevronDown className='rotate-180'/> :<LuChevronDown/> }</span>
             </button>
 
 

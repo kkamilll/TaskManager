@@ -13,9 +13,7 @@ const ManageUsers = () => {
   const getAllUsers = async () => {
     try{
       const response = await axiosInstance.get(API_PATHS.USERS.GET_ALL_USERS);
-      if (response.data?.length >0){
-        setallUsers(response.data);
-      }
+      setallUsers(Array.isArray(response.data) ? response.data : []);
     } catch(error) 
     {
       console.log("Error fetching users:", error);
@@ -41,8 +39,8 @@ const ManageUsers = () => {
       window.URL.revokeObjectURL(url);
     }
     catch(error){
-    console.error("Error downloading expense details:", error);
-    toast.error("Failed to download expense details. Please try again.");
+    console.error("Error downloading user report:", error);
+    toast.error("Failed to download report. Please try again.");
     }
   };
 

@@ -12,3 +12,10 @@ export const addThousandsSeparator = (num) => {
     
     return fractionalPart ? `${formattedInteger}.${fractionalPart}` : formattedInteger;
 };
+
+
+// Backend zwraca rolę "member" dla zwykłego użytkownika – traktujemy ją jak "user".
+export const normalizeRole = (role) => (role === "admin" ? "admin" : "user");
+
+export const getHomePath = (user) =>
+    normalizeRole(user?.role) === "admin" ? "/admin/dashboard" : "/user/dashboard";

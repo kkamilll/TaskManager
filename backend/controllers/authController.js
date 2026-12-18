@@ -23,7 +23,6 @@ const registerUser = async (req, res) => {
     if (adminInviteToken && adminInviteToken === process.env.ADMIN_INVITE_TOKEN) role = "admin";
 
 
-    const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({ name, email, password: hashedPassword, profileImageUrl, role });
@@ -47,8 +46,12 @@ const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email i hasło są wymagane" });
+    }
+
     const user = await User.findOne({ email });
-    if (!user) return res.status(400).json({ message: "Nieprawidłowy email lub hasło" });
+    if (!user) return res.status(401).json({ message: "Nieprawidłowy email lub hasło" });
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(401).json({ message: "Nieprawidłowy email lub hasło" });
@@ -86,8 +89,14 @@ const updateUserProfile = async (req, res) => {
     if (!user) return res.status(404).json({ message: "Użytkownik nie istnieje" });
 
    
+    if (req.body.email && req.body.email !== user.email) {
+      const emailTaken = await User.findOne({ email: req.body.email });
+      if (emailTaken) return res.status(400).json({ message: "Email jest już zajęty" });
+    }
+
     user.name = req.body.name || user.name;
     user.email = req.body.email || user.email;
+    if (req.body.profileImageUrl !== undefined) user.profileImageUrl = req.body.profileImageUrl;
 
     if (req.body.password) {
         const salt = await bcrypt.genSalt(10);
@@ -101,6 +110,7 @@ const updateUserProfile = async (req, res) => {
       name: updatedUser.name,
       email: updatedUser.email,
       role: updatedUser.role,
+      profileImageUrl: updatedUser.profileImageUrl,
       token: generateToken(user._id),
     });
   } catch (error) {

@@ -27,7 +27,9 @@ axiosInstance.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response) {
-            if (error.response.status === 401) {
+            const url = error.config?.url || "";
+            const isAuthRequest = url.includes("/api/auth/login") || url.includes("/api/auth/register");
+            if (error.response.status === 401 && !isAuthRequest) {
                 localStorage.removeItem("token");
                 localStorage.removeItem("user");
                 window.location.href = "/login";

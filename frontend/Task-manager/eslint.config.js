@@ -24,6 +24,8 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Pobieranie danych w useEffect (fetch on mount) to świadomy wzorzec w tym projekcie
+      'react-hooks/set-state-in-effect': 'warn',
     },
   },
 ])

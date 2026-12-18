@@ -24,10 +24,10 @@ Nowoczesna, pełnowymiarowa aplikacja webowa do zarządzania zadaniami, zespołe
 ## 🛡️ Bezpieczeństwo i Dobra Praktyka (Security Features)
 
 1. **Role-Based Access Control (RBAC)**: Podział na rolę `admin` oraz `user` z weryfikacją uprawnień na poziomie middleware.
-2. **Ochrona plików i przesyłu**: Ścisła walidacja typów MIME (JPEG, PNG, WebP) oraz limit rozmiaru przesyłanych plików (max 5 MB).
-3. **Sanityzacja CORS**: Ochrona przed nieautoryzowanym dostępem z obcych domen oraz bezpieczna obsługa adresów produkcyjnych.
+2. **Ochrona plików i przesyłu**: Ścisła walidacja typów MIME (JPEG, PNG, WebP) oraz limit rozmiaru przesyłanych plików (max 5 MB) z czytelnymi błędami 400.
+3. **Konfigurowalny CORS**: Domyślnie otwarty; po ustawieniu `CORS_STRICT=true` dostęp tylko z adresów podanych w `CLIENT_URL`.
 4. **Odporne połączenie z bazą**: Automatyczna pętla ponownych prób (retry loop) w przypadku opóźnień DNS oraz ukrywanie danych uwierzytelniających w logach serwera (`***:***`).
-5. **Ochrona sekretów**: Zmienne środowiskowe odseparowane w plikach `.env` (zabezpieczone przed trafiem do systemu kontroli wersji Git).
+5. **Ochrona sekretów**: Zmienne środowiskowe odseparowane w plikach `.env` (zabezpieczone przed trafieniem do systemu kontroli wersji Git).
 
 ---
 
@@ -48,7 +48,7 @@ TASKMANAGER/
 ├── frontend/
 │   └── Task-manager/
 │       ├── src/
-│       │   ├── components/  # Komponenty UI (karty, tabele, wykesy, modale)
+│       │   ├── components/  # Komponenty UI (karty, tabele, wykresy, modale)
 │       │   ├── context/     # Kontekst użytkownika (UserContext)
 │       │   ├── pages/       # Widoki (Dashboard Admina/Użytkownika, Zadania, Auth)
 │       │   └── utils/       # Instancja Axiosa i ścieżki API (apiPaths.js)
@@ -80,7 +80,11 @@ MONGO_URI=mongodb://127.0.0.1:27017/taskmanager
 JWT_SECRET=super_secret_jwt_key_123!
 PORT=8000
 CLIENT_URL=http://localhost:5173
+ADMIN_INVITE_TOKEN=123456
 ```
+
+* `CLIENT_URL` – adres(y) frontendu (kilka rozdziel przecinkami). Używane do zawężenia CORS, gdy `CORS_STRICT=true`; domyślnie API akceptuje każde źródło.
+* `ADMIN_INVITE_TOKEN` – kod, który wpisany przy rejestracji nadaje rolę `admin`.
 
 Uruchomienie serwera backendowego:
 ```bash
@@ -110,6 +114,15 @@ Aplikacja będzie dostępna pod adresem: `http://localhost:5173`
 
 ---
 
+### **4. Uruchomienie przez Docker (opcjonalnie)**
+Utwórz `backend/.env` (jak wyżej), a następnie z katalogu głównego:
+```bash
+docker compose up --build
+```
+Compose uruchamia też lokalną bazę MongoDB (kontener `mongo`). Aby zamiast niej użyć MongoDB Atlas, ustaw zmienną `MONGO_URI` w powłoce przed uruchomieniem.
+
+---
+
 ## 🌐 Wdrożenie Produkcyjne (Deployment)
 
 ### **Backend (np. Render.com)**
@@ -123,6 +136,12 @@ Aplikacja będzie dostępna pod adresem: `http://localhost:5173`
    * `MONGO_URI`: Adres połączenia z MongoDB Atlas
    * `JWT_SECRET`: Bezpieczny sekretny klucz JWT
    * `CLIENT_URL`: URL wdrożonego frontendu
+   * `ADMIN_INVITE_TOKEN`: Kod zaproszenia dla administratorów
+
+### **Frontend (np. Netlify / Render Static Site)**
+* **Base Directory**: `frontend/Task-manager`, **Build Command**: `npm run build`, **Publish Directory**: `dist`
+* Zmienna środowiskowa `VITE_API_URL` = URL wdrożonego backendu
+* Plik `public/_redirects` obsługuje routing SPA
 
 ---
 

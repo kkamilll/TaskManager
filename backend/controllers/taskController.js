@@ -62,7 +62,8 @@ const getTasks = async (req,res) => {
         });
     }
     catch (error){
-        res.status(500).json({message:"Server error", error:error.message});
+        const code = ["ValidationError", "CastError"].includes(error.name) ? 400 : 500;
+        res.status(code).json({message: code === 400 ? "Invalid data" : "Server error", error:error.message});
     }
 };
 
@@ -74,10 +75,18 @@ const getTaskById = async (req,res) => {
         );
         if (!task) return res.status(404).json({message:"Task not found"});
 
+        const isAssigned = task.assignedTo.some(
+            (user) => user._id.toString() === req.user._id.toString()
+        );
+        if (!isAssigned && req.user.role !== "admin") {
+            return res.status(403).json({message:"Not authorized to view this task"});
+        }
+
         res.json(task);
     }
     catch (error){
-        res.status(500).json({message:"Server error", error:error.message});
+        const code = ["ValidationError", "CastError"].includes(error.name) ? 400 : 500;
+        res.status(code).json({message: code === 400 ? "Invalid data" : "Server error", error:error.message});
     }
 };
 
@@ -92,6 +101,10 @@ const createTask = async (req, res) => {
             attachments,
             todoChecklist
         } = req.body;
+
+        if (!title || !dueDate) {
+            return res.status(400).json({ message: "'title' and 'dueDate' are required" });
+        }
 
         // Validate that assignedTo is an array
         if (!Array.isArray(assignedTo)) {
@@ -112,7 +125,8 @@ const createTask = async (req, res) => {
         res.status(201).json({ message: "Task created successfully", task });
 
     } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.message });
+        const code = ["ValidationError", "CastError"].includes(error.name) ? 400 : 500;
+        res.status(code).json({ message: code === 400 ? "Invalid data" : "Server error", error: error.message });
     }
 };
 
@@ -142,7 +156,8 @@ const updateTask = async (req,res) => {
         res.json({message:"Task updated successfully", updatedTask});
     }
     catch (error){
-        res.status(500).json({message:"Server error", error:error.message});
+        const code = ["ValidationError", "CastError"].includes(error.name) ? 400 : 500;
+        res.status(code).json({message: code === 400 ? "Invalid data" : "Server error", error:error.message});
     }
 };
 
@@ -156,7 +171,8 @@ const deleteTask = async (req,res) => {
         res.json({message:"Task deleted successfully"});
     }
     catch (error){
-        res.status(500).json({message:"Server error", error:error.message});
+        const code = ["ValidationError", "CastError"].includes(error.name) ? 400 : 500;
+        res.status(code).json({message: code === 400 ? "Invalid data" : "Server error", error:error.message});
     }
 };
 
@@ -171,6 +187,10 @@ const updateTaskStatus = async (req,res) => {
         return res.status(403).json({ message:"Not authorized"});
         }
 
+        const allowedStatuses = ["Pending", "In Progress", "Completed"];
+        if (req.body.status && !allowedStatuses.includes(req.body.status)) {
+            return res.status(400).json({ message: "Invalid status" });
+        }
         task.status = req.body.status || task.status;
 
         if(task.status === "Completed"){
@@ -181,7 +201,8 @@ const updateTaskStatus = async (req,res) => {
         res.json({message:"Task status updated", task});
     }
     catch (error){
-        res.status(500).json({message:"Server error", error:error.message});
+        const code = ["ValidationError", "CastError"].includes(error.name) ? 400 : 500;
+        res.status(code).json({message: code === 400 ? "Invalid data" : "Server error", error:error.message});
     }
 };
 
@@ -192,10 +213,14 @@ const updateTaskChecklist = async (req,res) => {
 
         if(!task) return res.status(404).json({message:"Task not found"});
 
-        if (!task.assignedTo.includes(req.user._id) && req.user.role != "admin"){
+        const isAssigned = task.assignedTo.some((userId) => userId.toString() === req.user._id.toString());
+        if (!isAssigned && req.user.role !== "admin"){
             return res
                 .status(403)
                 .json({ message: "Not authorized to update checklist"});
+        }
+        if (!Array.isArray(todoChecklist)) {
+            return res.status(400).json({ message: "'todoChecklist' must be an array" });
         }
         task.todoChecklist = todoChecklist;
 
@@ -221,7 +246,8 @@ const updateTaskChecklist = async (req,res) => {
         res.json({message: "Task checklist updated", task:updatedTask });
     }
     catch (error){
-        res.status(500).json({message:"Server error", error:error.message});
+        const code = ["ValidationError", "CastError"].includes(error.name) ? 400 : 500;
+        res.status(code).json({message: code === 400 ? "Invalid data" : "Server error", error:error.message});
     }
 };
 
@@ -272,7 +298,7 @@ const taskDistribution = taskStatuses.reduce((acc,status)=>{
     }, {});
 
     const recentTasks = await Task.find()
-        .sort({createTask:-1})
+        .sort({createdAt:-1})
         .limit(10)
         .select("title status priority dueDate createdAt")
 

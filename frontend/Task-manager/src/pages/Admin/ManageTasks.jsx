@@ -6,6 +6,7 @@ import { API_PATHS } from "../../utils/apiPaths";
 import { LuFileSpreadsheet } from "react-icons/lu";
 import TaskStatusTabs from "../../components/TaskStatusTabs";
 import TaskCard from "../../components/Cards/TaskCard";
+import toast from "react-hot-toast";
 
 
 const ManageTasks = () => {
@@ -39,7 +40,7 @@ const ManageTasks = () => {
     }
     catch (error) 
     {
-        console.error("Error fetching users:", error);
+        console.error("Error fetching tasks:", error);
     }
 };
 
@@ -51,7 +52,7 @@ const ManageTasks = () => {
 
 const handleDownloadReport = async () => {
     try {
-      const response = await axiosInstance.get(API_PATHS.REPORTS.EXPORT_USERS, {
+      const response = await axiosInstance.get(API_PATHS.REPORTS.EXPORT_TASKS, {
         responseType: "blob",
       });
 
@@ -59,15 +60,15 @@ const handleDownloadReport = async () => {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "user_details.xlsx");
+      link.setAttribute("download", "task_details.xlsx");
       document.body.appendChild(link);
       link.click();
       link.parentNode.removeChild(link);
       window.URL.revokeObjectURL(url);
     }
     catch(error){
-    console.error("Error downloading expense details:", error);
-    toast.error("Failed to download expense details. Please try again.");
+    console.error("Error downloading task report:", error);
+    toast.error("Failed to download report. Please try again.");
     }
   };
 
@@ -78,12 +79,12 @@ useEffect(() => {
 
     return (
 
-        <DashboardLayout activeMenu="Manage Task">
+        <DashboardLayout activeMenu="Manage Tasks">
 
             <div className="my-5"> 
             <div className="flex flex-col lg:flex-row lg:items-center justify-between"> 
                 <div className="flex items-center justify-between gap-3"> 
-                    <h2 className="text-xl md:text-xl font-medium"> My Tasks</h2>
+                    <h2 className="text-xl md:text-xl font-medium">Manage Tasks</h2>
 
                     <button className="flex lg:hidden download-btn" onClick={handleDownloadReport}>
                         <LuFileSpreadsheet className="text-lg" />
@@ -108,8 +109,8 @@ useEffect(() => {
             </div>
 
 
-            <div className="grid gird-cols-1 md:grid-cols-3 gap-4 mt-4">
-                {allTasks?.map((item,index) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                {allTasks?.map((item) => (
                     <TaskCard
                     key={item._id}
                     title={item.title}

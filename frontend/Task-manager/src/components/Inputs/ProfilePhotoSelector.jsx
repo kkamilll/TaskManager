@@ -58,7 +58,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
           <button
             type="button"
             onClick={handleRemoveImage}
-            className="w-8 h-8 flex items-center justify-center bg-red-500 text-white rounded-full absoloute -bottom-1 right-1"
+            className="w-8 h-8 flex items-center justify-center bg-red-500 text-white rounded-full absolute -bottom-1 -right-1 cursor-pointer"
           >
             <LuTrash /> 
           </button>

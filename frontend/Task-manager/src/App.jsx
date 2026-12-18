@@ -12,6 +12,7 @@ import MyTasks from "./pages/User/MyTasks";
 import ViewTaskDetails from "./pages/User/ViewTaskDetails";
 
 import PrivateRoute from "./routes/PrivateRoute";
+import { getHomePath } from "./utils/helper";
 import { Toaster } from "react-hot-toast";
 import UserProvider from "./context/UserContext";
 import { UserContext } from "./context/UserContext";
@@ -22,7 +23,7 @@ const App = () => {
     <div>
       <Router>
         <Routes>
-          <Route path="/" element={<Navigate to="/login" />} /> 
+          <Route path="/" element={<Root />} />
           <Route path="/login" element={<Login/>} />
           <Route path="/signUp" element={<SignUp/>} />
 
@@ -40,7 +41,7 @@ const App = () => {
           </Route>
 
 
-          <Route path="/" element={<h1>404 Not Found</h1>} />
+          <Route path="*" element={<Root />} />
 
         </Routes>
       </Router>
@@ -60,13 +61,13 @@ const App = () => {
 export default App;
 
 const Root = () => {
-  const { user, loading} = useContext(UserContext); 
+  const { user, loading } = useContext(UserContext);
 
-  if(loading) return <Outlet />
+  if (loading) return null;
 
   if (!user) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
-  return user.role === "admin" ? <Navigate to="/admin/dashboard" /> : <Navigate to="/user/dashboard" />;
+  return <Navigate to={getHomePath(user)} replace />;
 };

@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect } from "react";
 import axiosInstance from "../utils/axiosInstance";
 import { API_PATHS } from "../utils/apiPaths";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const UserContext = createContext();
 
 const UserProvider = ({ children }) => {

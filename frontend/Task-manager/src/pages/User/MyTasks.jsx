@@ -3,7 +3,6 @@ import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
-import { LuFileSpreadsheet } from "react-icons/lu";
 import TaskStatusTabs from "../../components/TaskStatusTabs";
 import TaskCard from "../../components/Cards/TaskCard";
 
@@ -39,7 +38,7 @@ const MyTasks = () => {
     }
     catch (error) 
     {
-        console.error("Error fetching users:", error);
+        console.error("Error fetching tasks:", error);
     }
 };
 
@@ -58,7 +57,7 @@ useEffect(() => {
 
     return (
 
-        <DashboardLayout activeMenu="My Task">
+        <DashboardLayout activeMenu="My Tasks">
 
             <div className="my-5"> 
             <div className="flex flex-col lg:flex-row lg:items-center justify-between"> 
@@ -76,8 +75,8 @@ useEffect(() => {
             </div>
 
 
-            <div className="grid gird-cols-1 md:grid-cols-3 gap-4 mt-4">
-                {allTasks?.map((item,index) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                {allTasks?.map((item) => (
                     <TaskCard
                     key={item._id}
                     title={item.title}

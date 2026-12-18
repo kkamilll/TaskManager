@@ -26,6 +26,11 @@ const SelectUsers = ({ seltectedUsers, setseltectedUsers }) => {
     );
   };
 
+  const openModal = () => {
+    setTempSelectedUsers(seltectedUsers || []);
+    setIsModalOpen(true);
+  };
+
   const handleAssign = () => {
     setseltectedUsers(tempSelectedUsers);
     setIsModalOpen(false);
@@ -39,19 +44,15 @@ const SelectUsers = ({ seltectedUsers, setseltectedUsers }) => {
     getAllUsers();
   }, []);
 
-  useEffect(() => {
-    if (seltectedUsers.length === 0) setTempSelectedUsers([]);
-  }, [seltectedUsers]);
-
   return ( <div className="space-y-4 mt-2">
     {selectedUserAvatars.length === 0 && (
-        <button className="card-btn" onClick={() => setIsModalOpen(true)}>
+        <button type="button" className="card-btn" onClick={openModal}>
             <LuUsers className="text-sm" /> Add Members
             </button>
     )}
 
     {selectedUserAvatars.length > 0 && (
-      <div className="cursor-pointer" onClick={() => setIsModalOpen(true)}> 
+      <div className="cursor-pointer" onClick={openModal}> 
        <AvatarGroup avatars={selectedUserAvatars} maxVisible={3}/>
        </div>
     )}
@@ -87,10 +88,10 @@ const SelectUsers = ({ seltectedUsers, setseltectedUsers }) => {
   </div>
 
     <div className="flex justify-end gap-4 pt-4">
-    <button className="card-btn" onClick={() => setIsModalOpen(false)}>
+    <button type="button" className="card-btn" onClick={() => setIsModalOpen(false)}>
         CANCEL
     </button>
-    <button className="card-btn-fill" onClick={handleAssign}>
+    <button type="button" className="card-btn-fill" onClick={handleAssign}>
         DONE
     </button>
     </div>

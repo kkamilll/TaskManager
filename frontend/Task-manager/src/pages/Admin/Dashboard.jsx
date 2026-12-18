@@ -61,7 +61,7 @@ const Dashboard = () => {
 
   const onSeeMore = () =>
   {
-    navigate('')
+    navigate('/admin/tasks')
   }
   useEffect(() => {
     getDashboardData();
@@ -129,7 +129,7 @@ const Dashboard = () => {
 <div>
   <div className="card">
     <div className="flex items-center justify-between">
-      <h5 className="font-medium">Task Prioryty Levels</h5>
+      <h5 className="font-medium">Task Priority Levels</h5>
   </div>
 
   <CustomBarChart

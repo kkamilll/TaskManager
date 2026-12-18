@@ -65,6 +65,7 @@ const CreateTask = () => {
 
       toast.success("Task Created Successfully");
       clearData();
+      navigate("/admin/tasks");
     } catch (error) {
       console.error("Error creating task:", error);
       toast.error("Failed to create task");
@@ -93,6 +94,7 @@ const CreateTask = () => {
       });
 
       toast.success("Task Updated Successfully");
+      navigate("/admin/tasks");
     } catch (error) {
       console.error("Error updating task:", error);
       toast.error("Failed to update task");
@@ -107,7 +109,7 @@ const CreateTask = () => {
       setError("Title is required.");
       return;
     }
-    if (!taskData.description.trim()) {
+    if (!taskData.description?.trim()) {
       setError("Description is required.");
       return;
     }
@@ -161,13 +163,14 @@ const deleteTask = async () => {
         await axiosInstance.delete(API_PATHS.TASKS.DELETE_TASK(taskId));
 
         setOpenDeleteAlert(false);
-        toast.success("Expense details deleted successfully");
+        toast.success("Task deleted successfully");
         navigate('/admin/tasks')
     } catch (error) {
         console.error(
-            "Error deleting expense:",
+            "Error deleting task:",
             error.response?.data?.message || error.message
         );
+        toast.error("Failed to delete task");
     }
 };
 
@@ -235,7 +238,7 @@ const deleteTask = async () => {
                 <label className="text-xs font-medium text-slate-600">Due Date</label>
                 <input
                   className="form-input"
-                  value={taskData.dueDate}
+                  value={taskData.dueDate || ""}
                   onChange={({ target }) => handleValueChange("dueDate", target.value)}
                   type="date"
                 />

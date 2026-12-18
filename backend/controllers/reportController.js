@@ -1,7 +1,6 @@
 const Task = require("../models/Task");
 const User = require("../models/User");
 const excelJS = require("exceljs");
-const { head } = require("../routes/taskRoutes");
 
 
 const exportTasksReport = async (req, res) => {
@@ -34,7 +33,7 @@ const exportTasksReport = async (req, res) => {
             description: task.description,
             priority: task.priority,
             status: task.status,
-            dueDate: task.dueDate.toISOString().split("T")[0],
+            dueDate: task.dueDate ? task.dueDate.toISOString().split("T")[0] : "",
             assignedTo:assignedTo || "Unassigned",
 
         });
@@ -138,7 +137,7 @@ try{
 }
 catch(error){
     res.status(500)
-    .json({message:"Error exporting tasks", error:error.message})
+    .json({message:"Error exporting users", error:error.message})
 
 }
 };
